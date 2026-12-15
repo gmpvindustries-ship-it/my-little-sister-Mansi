@@ -142,6 +142,9 @@ let swipeStart = null, ignoreTapUntil = 0;
     while(found.length&&guard++<8){await clearMatches(found);for(let c=0;c<7;c++){const remaining=[];for(let r=6;r>=0;r--)if(board[r][c])remaining.push(board[r][c]);for(let r=6;r>=0;r--)board[r][c]=remaining[6-r]||makeOrdinary();}found=allMatches();}
   }
   function updateMoves(){$("moves").textContent=moves;}
+  function updateScore(){
+    $("score").textContent=score.toLocaleString();
+}
   function letterRun(){
     let best=0;
     for(let r=0;r<7;r++)for(let c=0;c<=2;c++){
