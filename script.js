@@ -106,6 +106,56 @@ el.appendChild(btn);
     }
   }
   function adjacent(a,b){return Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])===1;}
+  // Swipe controls
+const gameBoard = $("game-board");
+
+gameBoard.addEventListener("pointerdown", (event) => {
+    const candy = event.target.closest(".candy");
+    if (!candy || gameBusy || gameWon) return;
+
+    swipeStart = {
+        row: Number(candy.dataset.r),
+        col: Number(candy.dataset.c),
+        x: event.clientX,
+        y: event.clientY
+    };
+});
+
+gameBoard.addEventListener("pointerup", async (event) => {
+    if (!swipeStart) return;
+
+    const start = swipeStart;
+    swipeStart = null;
+
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+
+    if (Math.hypot(dx, dy) < 18) return;
+
+    const destination = document.elementFromPoint(
+        event.clientX, event.clientY
+    )?.closest(".candy");
+
+    if (!destination) return;
+
+    const row = Number(destination.dataset.r);
+    const col = Number(destination.dataset.c);
+
+    if (Math.abs(start.row-row) + Math.abs(start.col-col) !== 1) return;
+
+    ignoreTapUntil = Date.now() + 700;
+    selected = null;
+
+    await swapCells(
+        [start.row, start.col],
+        [row, col],
+        true
+    );
+});
+
+gameBoard.addEventListener("pointercancel", () => {
+    swipeStart = null;
+});
   async function tapCell(r,c){
     if(gameBusy||gameWon)return;
     if(!selected){selected=[r,c];renderBoard();return;}
