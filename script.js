@@ -73,7 +73,13 @@ let swipeStart = null, ignoreTapUntil = 0;
   }
   function hasInitialMatch(b){return allMatches(b).length>0;}
   function initGame(){
-    moves=45;selected=null;gameBusy=false;gameWon=false;board=[];
+    moves=45;
+    score=0;
+    selected=null;
+    gameBusy=false;
+    gameWon=false;
+    board=[];
+    updateScore();
     // Seed the five letters in a solvable, movable arrangement; ordinary matches create space.
     const seeded=[makeLetter("M"),makeLetter("A"),makeLetter("N"),makeLetter("S"),makeLetter("I")];
     for(let r=0;r<7;r++){board[r]=[];for(let c=0;c<7;c++)board[r][c]=makeOrdinary();}
