@@ -128,6 +128,8 @@ let swipeStart = null, ignoreTapUntil = 0;
   function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
   async function clearMatches(cells){
     const ordinary=cells.filter(([r,c])=>board[r][c]?.kind==="ordinary");
+    score += ordinary.length * 10;
+updateScore();
     ordinary.forEach(([r,c])=>{const btn=document.querySelector(`.candy[data-r="${r}"][data-c="${c}"]`);if(btn)btn.classList.add("matched");});
     sound(720,.13,"triangle");await sleep(230);
     ordinary.forEach(([r,c])=>board[r][c]=null);
