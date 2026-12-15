@@ -183,7 +183,6 @@
 
     for (let i = 0; i < count; i++) {
       const piece = document.createElement("i");
-
       piece.className = "confetti-piece";
       piece.style.left = Math.random() * 100 + "%";
       piece.style.background = colors[i % colors.length];
