@@ -98,7 +98,11 @@ let swipeStart = null, ignoreTapUntil = 0;
       btn.dataset.r=r;btn.dataset.c=c;btn.setAttribute("role","gridcell");
       if(cell.kind==="letter"){btn.textContent=cell.type;btn.style.background=LETTER_COLORS[LETTERS.indexOf(cell.type)];btn.setAttribute("aria-label",`Letter ${cell.type}`);}
       else {const idx=TYPES.indexOf(cell.type);btn.textContent=["✿","✦","♥","◆","🎀","●"][idx];btn.style.background=COLORS[idx];btn.setAttribute("aria-label",`${cell.type} candy`);}
-      btn.addEventListener("click",()=>tapCell(r,c));el.appendChild(btn);
+     btn.addEventListener("click",()=>{
+    if(Date.now() < ignoreTapUntil) return;
+    tapCell(r,c);
+});
+el.appendChild(btn);
     }
   }
   function adjacent(a,b){return Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])===1;}
