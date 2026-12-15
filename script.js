@@ -106,6 +106,82 @@ el.appendChild(btn);
     }
   }
   function adjacent(a,b){return Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])===1;}
+  
+// =====================================
+// MOBILE AND DESKTOP SWIPE CONTROLS
+// =====================================
+
+const gameBoard = $("game-board");
+
+gameBoard.addEventListener("pointerdown", (event) => {
+    const candy = event.target.closest(".candy");
+
+    if (!candy || gameBusy || gameWon) return;
+
+    swipeStart = {
+        row: Number(candy.dataset.r),
+        col: Number(candy.dataset.c),
+        x: event.clientX,
+        y: event.clientY,
+        pointerId: event.pointerId
+    };
+});
+
+document.addEventListener("pointerup", async (event) => {
+    if (!swipeStart) return;
+
+    if (event.pointerId !== swipeStart.pointerId) return;
+
+    const start = swipeStart;
+    swipeStart = null;
+
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+
+    const threshold = 20;
+
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < threshold) {
+        return;
+    }
+
+    // Prevent the swipe from also triggering a normal click.
+    ignoreTapUntil = Date.now() + 700;
+
+    if (gameBusy || gameWon) return;
+
+    let targetRow = start.row;
+    let targetCol = start.col;
+
+    // Determine the dominant swipe direction.
+    if (Math.abs(dx) > Math.abs(dy)) {
+        targetCol += dx > 0 ? 1 : -1;
+    } else {
+        targetRow += dy > 0 ? 1 : -1;
+    }
+
+    // Check that the destination is inside the 7x7 board.
+    if (
+        targetRow < 0 ||
+        targetRow >= 7 ||
+        targetCol < 0 ||
+        targetCol >= 7
+    ) {
+        return;
+    }
+
+    selected = null;
+
+    await swapCells(
+        [start.row, start.col],
+        [targetRow, targetCol],
+        true
+    );
+});
+
+document.addEventListener("pointercancel", () => {
+    swipeStart = null;
+});
+
   // Swipe controls
 const gameBoard = $("game-board");
 
