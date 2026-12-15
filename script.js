@@ -1,138 +1,511 @@
+
 (() => {
   "use strict";
+
   const $ = (id) => document.getElementById(id);
-  const screens = ["welcome","game-screen","game-win","rakhi-screen","balloons-screen","balloons-win","letter-screen","invitation-screen","final-screen"];
-  const progressLabels = ["A little beginning","A playful little quest","A perfect little moment","A Rakhi moment","A sky full of sister-love","A little celebration","Words from the heart","One sweet invitation","A memory to keep"];
-  let currentScreen = 0, soundOn = false, audioCtx = null;
-  const COLORS = ["#f3a8c6","#b9a8e5","#f5bd9c","#91cbb6","#9fc9e8","#e5a2b8"];
-  const TYPES = ["flower","star","heart","diamond","bow","sweet"];
-  const LETTERS = ["M","A","N","S","I"];
-  const LETTER_COLORS = ["#e78db4","#b09be1","#eaa28d","#85c5aa","#8db9dd"];
-  let board = [], selected = null, moves = 45, score = 0;
-let gameBusy = false, gameWon = false;
-let swipeStart = null, ignoreTapUntil = 0;
-  let popped = new Set(), letterTimer = null, letterIndex = 0, letterOpened = false;
+
+  // =====================================
+  // WEBSITE SCREENS AND PROGRESS
+  // =====================================
+
+  const screens = [
+    "welcome",
+    "game-screen",
+    "game-win",
+    "rakhi-screen",
+    "balloons-screen",
+    "balloons-win",
+    "letter-screen",
+    "invitation-screen",
+    "final-screen"
+  ];
+
+  const progressLabels = [
+    "A little beginning",
+    "A playful little quest",
+    "A perfect little moment",
+    "A Rakhi moment",
+    "A sky full of sister-love",
+    "A little celebration",
+    "Words from the heart",
+    "One sweet invitation",
+    "A memory to keep"
+  ];
+
+  let currentScreen = 0;
+  let soundOn = false;
+  let audioCtx = null;
+
+  // =====================================
+  // GAME SETTINGS
+  // =====================================
+
+  const COLORS = [
+    "#f3a8c6",
+    "#b9a8e5",
+    "#f5bd9c",
+    "#91cbb6",
+    "#9fc9e8",
+    "#e5a2b8"
+  ];
+
+  const TYPES = [
+    "flower",
+    "star",
+    "heart",
+    "diamond",
+    "bow",
+    "sweet"
+  ];
+
+  const LETTERS = ["M", "A", "N", "S", "I"];
+
+  const LETTER_COLORS = [
+    "#e78db4",
+    "#b09be1",
+    "#eaa28d",
+    "#85c5aa",
+    "#8db9dd"
+  ];
+
+  let board = [];
+  let selected = null;
+  let moves = 45;
+  let score = 0;
+
+  let gameBusy = false;
+  let gameWon = false;
+
+  let swipeStart = null;
+  let ignoreTapUntil = 0;
+
+  // =====================================
+  // OTHER WEBSITE STATES
+  // =====================================
+
+  let popped = new Set();
+  let letterTimer = null;
+  let letterIndex = 0;
+  let letterOpened = false;
+
+
+  // =====================================
+  // SCREEN NAVIGATION
+  // =====================================
 
   function showScreen(index) {
     currentScreen = index;
-    screens.forEach((id,i) => $(id).classList.toggle("active", i === index));
+
+    screens.forEach((id, i) => {
+      $(id).classList.toggle("active", i === index);
+    });
+
     $("journey-label").textContent = progressLabels[index];
-    $("journey-progress").style.width = `${(index/(screens.length-1))*100}%`;
-    window.scrollTo({top:0,behavior:"smooth"});
+
+    $("journey-progress").style.width =
+      `${(index / (screens.length - 1)) * 100}%`;
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
   }
-  function sound(freq=520,duration=.09,type="sine") {
-    if(!soundOn) return;
+
+
+  // =====================================
+  // SOUND SYSTEM
+  // =====================================
+
+  function sound(freq = 520, duration = 0.09, type = "sine") {
+    if (!soundOn) return;
+
     try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
-      osc.type=type; osc.frequency.value=freq; gain.gain.setValueAtTime(.045,audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
-      osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+duration);
-    } catch(e) { /* Audio is optional; gameplay remains available. */ }
+      audioCtx =
+        audioCtx ||
+        new (window.AudioContext || window.webkitAudioContext)();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.value = freq;
+
+      gain.gain.setValueAtTime(0.045, audioCtx.currentTime);
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioCtx.currentTime + duration
+      );
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+
+    } catch (e) {
+      // Audio is optional; the website remains functional.
+    }
   }
-  $("sound-toggle").addEventListener("click",()=>{
-    soundOn=!soundOn;$("sound-toggle").setAttribute("aria-pressed",String(soundOn));
-    $("sound-toggle").querySelector("span").textContent=soundOn?"Sound on":"Sound off";
-    if(soundOn)sound(660,.12);
+
+  $("sound-toggle").addEventListener("click", () => {
+    soundOn = !soundOn;
+
+    $("sound-toggle").setAttribute(
+      "aria-pressed",
+      String(soundOn)
+    );
+
+    $("sound-toggle").querySelector("span").textContent =
+      soundOn ? "Sound on" : "Sound off";
+
+    if (soundOn) {
+      sound(660, 0.12);
+    }
   });
-  function confetti(count=95) {
-    const layer=$("confetti-layer");const colors=["#e99cbe","#b8a5df","#f5c49e","#a4d7c3","#f3d98c","#a7cce8"];
-    for(let i=0;i<count;i++){
-      const piece=document.createElement("i");piece.className="confetti-piece";
-      piece.style.left=Math.random()*100+"%";piece.style.background=colors[i%colors.length];
-      piece.style.animationDelay=(Math.random()*.9)+"s";piece.style.animationDuration=(2.5+Math.random()*2)+"s";
-      piece.style.transform=`rotate(${Math.random()*360}deg)`;layer.appendChild(piece);
-      setTimeout(()=>piece.remove(),5000);
+
+
+  // =====================================
+  // CONFETTI ANIMATION
+  // =====================================
+
+  function confetti(count = 95) {
+    const layer = $("confetti-layer");
+
+    const colors = [
+      "#e99cbe",
+      "#b8a5df",
+      "#f5c49e",
+      "#a4d7c3",
+      "#f3d98c",
+      "#a7cce8"
+    ];
+
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement("i");
+
+      piece.className = "confetti-piece";
+      piece.style.left = Math.random() * 100 + "%";
+      piece.style.background = colors[i % colors.length];
+      piece.style.animationDelay = Math.random() * 0.9 + "s";
+      piece.style.animationDuration = 2.5 + Math.random() * 2 + "s";
+      piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+
+      layer.appendChild(piece);
+
+      setTimeout(() => {
+        piece.remove();
+      }, 5000);
     }
   }
-  function enter(){showScreen(1);initGame();}
-  $("enter-btn").addEventListener("click",enter);
-  $("to-rakhi").addEventListener("click",()=>showScreen(3));
-  $("to-balloons").addEventListener("click",()=>showScreen(4));
-  $("to-letter").addEventListener("click",()=>showScreen(6));
-  $("open-letter").addEventListener("click",()=>showScreen(6));
-  $("to-invitation").addEventListener("click",()=>showScreen(7));
 
-  // Candy board: ordinary pieces match and fall; letter candies are persistent tokens.
-  const randType=()=>TYPES[Math.floor(Math.random()*TYPES.length)];
-  function makeOrdinary(){return {kind:"ordinary",type:randType()};}
-  function makeLetter(letter){return {kind:"letter",type:letter};}
-  function matchesAt(r,c,b=board){
-    const cell=b[r]?.[c];if(!cell||cell.kind!=="ordinary")return [];
-    const horizontal=[[r,c]],vertical=[[r,c]];
-    for(let x=c-1;x>=0&&b[r][x]?.kind==="ordinary"&&b[r][x].type===cell.type;x--)horizontal.unshift([r,x]);
-    for(let x=c+1;x<7&&b[r][x]?.kind==="ordinary"&&b[r][x].type===cell.type;x++)horizontal.push([r,x]);
-    for(let y=r-1;y>=0&&b[y][c]?.kind==="ordinary"&&b[y][c].type===cell.type;y--)vertical.unshift([y,c]);
-    for(let y=r+1;y<7&&b[y][c]?.kind==="ordinary"&&b[y][c].type===cell.type;y++)vertical.push([y,c]);
-    return [...(horizontal.length>=3?horizontal:[]),...(vertical.length>=3?vertical:[])];
+
+  // =====================================
+  // MAIN NAVIGATION BUTTONS
+  // =====================================
+
+  function enter() {
+    showScreen(1);
+    initGame();
   }
-  function allMatches(b=board){
-    const set=new Set();
-    for(let r=0;r<7;r++)for(let c=0;c<7;c++)matchesAt(r,c,b).forEach(([y,x])=>set.add(`${y},${x}`));
-    return [...set].map(s=>s.split(",").map(Number));
+
+  $("enter-btn").addEventListener("click", enter);
+
+  $("to-rakhi").addEventListener("click", () => showScreen(3));
+
+  $("to-balloons").addEventListener("click", () => showScreen(4));
+
+  $("to-letter").addEventListener("click", () => showScreen(6));
+
+  $("open-letter").addEventListener("click", () => showScreen(6));
+
+  $("to-invitation").addEventListener("click", () => showScreen(7));
+
+
+  // =====================================
+  // CANDY GAME: BASIC FUNCTIONS
+  // =====================================
+
+  const randType = () =>
+    TYPES[Math.floor(Math.random() * TYPES.length)];
+
+  function makeOrdinary() {
+    return {
+      kind: "ordinary",
+      type: randType()
+    };
   }
-  function hasInitialMatch(b){return allMatches(b).length>0;}
-  function initGame(){
-    moves=45;
-    score=0;
-    selected=null;
-    gameBusy=false;
-    gameWon=false;
-    board=[];
+
+  function makeLetter(letter) {
+    return {
+      kind: "letter",
+      type: letter
+    };
+  }
+
+
+  // =====================================
+  // MATCH DETECTION
+  // =====================================
+
+  function matchesAt(r, c, b = board) {
+    const cell = b[r]?.[c];
+
+    if (!cell || cell.kind !== "ordinary") return [];
+
+    const horizontal = [[r, c]];
+    const vertical = [[r, c]];
+
+    for (
+      let x = c - 1;
+      x >= 0 &&
+      b[r][x]?.kind === "ordinary" &&
+      b[r][x].type === cell.type;
+      x--
+    ) {
+      horizontal.unshift([r, x]);
+    }
+
+    for (
+      let x = c + 1;
+      x < 7 &&
+      b[r][x]?.kind === "ordinary" &&
+      b[r][x].type === cell.type;
+      x++
+    ) {
+      horizontal.push([r, x]);
+    }
+
+    for (
+      let y = r - 1;
+      y >= 0 &&
+      b[y][c]?.kind === "ordinary" &&
+      b[y][c].type === cell.type;
+      y--
+    ) {
+      vertical.unshift([y, c]);
+    }
+
+    for (
+      let y = r + 1;
+      y < 7 &&
+      b[y][c]?.kind === "ordinary" &&
+      b[y][c].type === cell.type;
+      y++
+    ) {
+      vertical.push([y, c]);
+    }
+
+    return [
+      ...(horizontal.length >= 3 ? horizontal : []),
+      ...(vertical.length >= 3 ? vertical : [])
+    ];
+  }
+
+
+  function allMatches(b = board) {
+    const set = new Set();
+
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 7; c++) {
+        matchesAt(r, c, b).forEach(([y, x]) => {
+          set.add(`${y},${x}`);
+        });
+      }
+    }
+
+    return [...set].map((s) =>
+      s.split(",").map(Number)
+    );
+  }
+
+
+  // =====================================
+  // INITIALISE GAME
+  // =====================================
+
+  function initGame() {
+    moves = 45;
+    score = 0;
+
+    selected = null;
+    gameBusy = false;
+    gameWon = false;
+    swipeStart = null;
+    ignoreTapUntil = 0;
+
+    board = [];
+
     updateScore();
-    // Seed the five letters in a solvable, movable arrangement; ordinary matches create space.
-    const seeded=[makeLetter("M"),makeLetter("A"),makeLetter("N"),makeLetter("S"),makeLetter("I")];
-    for(let r=0;r<7;r++){board[r]=[];for(let c=0;c<7;c++)board[r][c]=makeOrdinary();}
-    // Put the letters in row 3 with gaps so the player must use swaps to line them up.
-    [[3,0],[3,2],[3,4],[3,5],[3,6]].forEach(([r,c],i)=>board[r][c]=seeded[i]);
-    // Ensure a few immediately matchable patterns without involving letters.
-    board[0][0]=makeOrdinary();board[0][1]={...board[0][0]};board[0][2]={...board[0][0]};
-    board[6][1]=makeOrdinary();board[6][2]={...board[6][1]};board[6][3]={...board[6][1]};
-    renderBoard();updateMoves();updateLetterProgress();$("game-status").textContent="Swap neighbouring sweets. Match 3 to clear them!";
+
+    // Five letter tokens.
+    const seeded = [
+      makeLetter("M"),
+      makeLetter("A"),
+      makeLetter("N"),
+      makeLetter("S"),
+      makeLetter("I")
+    ];
+
+    // Generate a 7 x 7 board.
+    for (let r = 0; r < 7; r++) {
+      board[r] = [];
+
+      for (let c = 0; c < 7; c++) {
+        board[r][c] = makeOrdinary();
+      }
+    }
+
+    // Place the letters in their starting positions.
+    [
+      [3, 0],
+      [3, 2],
+      [3, 4],
+      [3, 5],
+      [3, 6]
+    ].forEach(([r, c], i) => {
+      board[r][c] = seeded[i];
+    });
+
+    // Create a couple of initial matches.
+    board[0][0] = makeOrdinary();
+    board[0][1] = { ...board[0][0] };
+    board[0][2] = { ...board[0][0] };
+
+    board[6][1] = makeOrdinary();
+    board[6][2] = { ...board[6][1] };
+    board[6][3] = { ...board[6][1] };
+
+    renderBoard();
+
+    updateMoves();
+    updateLetterProgress();
+
+    $("game-status").textContent =
+      "Swap neighbouring sweets. Match 3 to clear them!";
   }
-  function renderBoard(){
-    const el=$("game-board");el.innerHTML="";
-    for(let r=0;r<7;r++)for(let c=0;c<7;c++){
-      const cell=board[r][c],btn=document.createElement("button");btn.type="button";
-      btn.className="candy"+(cell.kind==="letter"?" letter":"")+(selected&&selected[0]===r&&selected[1]===c?" selected":"");
-      btn.dataset.r=r;btn.dataset.c=c;btn.setAttribute("role","gridcell");
-      if(cell.kind==="letter"){btn.textContent=cell.type;btn.style.background=LETTER_COLORS[LETTERS.indexOf(cell.type)];btn.setAttribute("aria-label",`Letter ${cell.type}`);}
-      else {const idx=TYPES.indexOf(cell.type);btn.textContent=["✿","✦","♥","◆","🎀","●"][idx];btn.style.background=COLORS[idx];btn.setAttribute("aria-label",`${cell.type} candy`);}
-     btn.addEventListener("click",()=>{
-    if(Date.now() < ignoreTapUntil) return;
-    tapCell(r,c);
-});
-el.appendChild(btn);
+
+
+  // =====================================
+  // RENDER GAME BOARD
+  // =====================================
+
+  function renderBoard() {
+    const el = $("game-board");
+
+    el.innerHTML = "";
+
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 7; c++) {
+
+        const cell = board[r][c];
+
+        const btn = document.createElement("button");
+
+        btn.type = "button";
+
+        btn.className =
+          "candy" +
+          (cell.kind === "letter" ? " letter" : "") +
+          (
+            selected &&
+            selected[0] === r &&
+            selected[1] === c
+              ? " selected"
+              : ""
+          );
+
+        btn.dataset.r = r;
+        btn.dataset.c = c;
+
+        btn.setAttribute("role", "gridcell");
+
+        if (cell.kind === "letter") {
+          btn.textContent = cell.type;
+
+          btn.style.background =
+            LETTER_COLORS[LETTERS.indexOf(cell.type)];
+
+          btn.setAttribute(
+            "aria-label",
+            `Letter ${cell.type}`
+          );
+
+        } else {
+          const idx = TYPES.indexOf(cell.type);
+
+          btn.textContent = [
+            "✿",
+            "✦",
+            "♥",
+            "◆",
+            "🎀",
+            "●"
+          ][idx];
+
+          btn.style.background = COLORS[idx];
+
+          btn.setAttribute(
+            "aria-label",
+            `${cell.type} candy`
+          );
+        }
+
+        btn.addEventListener("click", () => {
+          if (Date.now() < ignoreTapUntil) return;
+
+          tapCell(r, c);
+        });
+
+        el.appendChild(btn);
+      }
     }
   }
-  function adjacent(a,b){return Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])===1;}
-  
-// =====================================
-// MOBILE AND DESKTOP SWIPE CONTROLS
-// =====================================
 
-const gameBoard = $("game-board");
 
-gameBoard.addEventListener("pointerdown", (event) => {
+  // =====================================
+  // ADJACENT CELL CHECK
+  // =====================================
+
+  function adjacent(a, b) {
+    return (
+      Math.abs(a[0] - b[0]) +
+      Math.abs(a[1] - b[1]) === 1
+    );
+  }
+
+
+  // =====================================
+  // MOBILE AND DESKTOP SWIPE CONTROLS
+  // Only ONE swipe-control system is used.
+  // =====================================
+
+  const gameBoard = $("game-board");
+
+  gameBoard.addEventListener("pointerdown", (event) => {
+
     const candy = event.target.closest(".candy");
 
     if (!candy || gameBusy || gameWon) return;
 
     swipeStart = {
-        row: Number(candy.dataset.r),
-        col: Number(candy.dataset.c),
-        x: event.clientX,
-        y: event.clientY,
-        pointerId: event.pointerId
+      row: Number(candy.dataset.r),
+      col: Number(candy.dataset.c),
+      x: event.clientX,
+      y: event.clientY,
+      pointerId: event.pointerId
     };
-});
+  });
 
-document.addEventListener("pointerup", async (event) => {
+
+  document.addEventListener("pointerup", async (event) => {
+
     if (!swipeStart) return;
 
     if (event.pointerId !== swipeStart.pointerId) return;
 
     const start = swipeStart;
+
     swipeStart = null;
 
     const dx = event.clientX - start.x;
@@ -140,11 +513,12 @@ document.addEventListener("pointerup", async (event) => {
 
     const threshold = 20;
 
+    // A small movement is treated as a normal tap.
     if (Math.max(Math.abs(dx), Math.abs(dy)) < threshold) {
-        return;
+      return;
     }
 
-    // Prevent the swipe from also triggering a normal click.
+    // Stop the same swipe from also activating a click.
     ignoreTapUntil = Date.now() + 700;
 
     if (gameBusy || gameWon) return;
@@ -152,169 +526,471 @@ document.addEventListener("pointerup", async (event) => {
     let targetRow = start.row;
     let targetCol = start.col;
 
-    // Determine the dominant swipe direction.
+    // Determine the swipe direction.
     if (Math.abs(dx) > Math.abs(dy)) {
-        targetCol += dx > 0 ? 1 : -1;
+      targetCol += dx > 0 ? 1 : -1;
     } else {
-        targetRow += dy > 0 ? 1 : -1;
+      targetRow += dy > 0 ? 1 : -1;
     }
 
-    // Check that the destination is inside the 7x7 board.
+    // Keep the destination within the board.
     if (
-        targetRow < 0 ||
-        targetRow >= 7 ||
-        targetCol < 0 ||
-        targetCol >= 7
+      targetRow < 0 ||
+      targetRow >= 7 ||
+      targetCol < 0 ||
+      targetCol >= 7
     ) {
-        return;
+      return;
     }
 
     selected = null;
 
     await swapCells(
-        [start.row, start.col],
-        [targetRow, targetCol],
-        true
+      [start.row, start.col],
+      [targetRow, targetCol],
+      true
     );
-});
-
-document.addEventListener("pointercancel", () => {
-    swipeStart = null;
-});
-
-  // Swipe controls
-const gameBoard = $("game-board");
-
-gameBoard.addEventListener("pointerdown", (event) => {
-    const candy = event.target.closest(".candy");
-    if (!candy || gameBusy || gameWon) return;
-
-    swipeStart = {
-        row: Number(candy.dataset.r),
-        col: Number(candy.dataset.c),
-        x: event.clientX,
-        y: event.clientY
-    };
-});
-
-gameBoard.addEventListener("pointerup", async (event) => {
-    if (!swipeStart) return;
-
-    const start = swipeStart;
-    swipeStart = null;
-
-    const dx = event.clientX - start.x;
-    const dy = event.clientY - start.y;
-
-    if (Math.hypot(dx, dy) < 18) return;
-
-    const destination = document.elementFromPoint(
-        event.clientX, event.clientY
-    )?.closest(".candy");
-
-    if (!destination) return;
-
-    const row = Number(destination.dataset.r);
-    const col = Number(destination.dataset.c);
-
-    if (Math.abs(start.row-row) + Math.abs(start.col-col) !== 1) return;
-
-    ignoreTapUntil = Date.now() + 700;
-    selected = null;
-
-    await swapCells(
-        [start.row, start.col],
-        [row, col],
-        true
-    );
-});
-
-gameBoard.addEventListener("pointercancel", () => {
-    swipeStart = null;
-});
-  async function tapCell(r,c){
-    if(gameBusy||gameWon)return;
-    if(!selected){selected=[r,c];renderBoard();return;}
-    if(selected[0]===r&&selected[1]===c){selected=null;renderBoard();return;}
-    if(!adjacent(selected,[r,c])){selected=[r,c];renderBoard();return;}
-    const a=selected;selected=null;await swapCells(a,[r,c],true);
-  }
-  function swapRaw(a,b){const t=board[a[0]][a[1]];board[a[0]][a[1]]=board[b[0]][b[1]];board[b[0]][b[1]]=t;}
-  async function swapCells(a,b,consume){
-    if(gameBusy)return;gameBusy=true;swapRaw(a,b);
-    const matched=allMatches();
-    // Letter tokens can be moved with swaps; ordinary swaps need to produce a match.
-    if(!matched.length && board[a[0]][a[1]].kind==="ordinary" && board[b[0]][b[1]].kind==="ordinary"){
-      swapRaw(a,b);gameBusy=false;renderBoard();$("game-status").textContent="That swap didn't make a match — try another neighbour.";return;
-    }
-    if(consume){moves--;updateMoves();}
-    sound(480,.08);renderBoard();
-    if(matched.length)await clearMatches(matched);
-    await resolveBoard();
-    renderBoard();updateLetterProgress();checkWin();
-    if(!gameWon && moves<=0){$("game-status").textContent="A fresh little try? Shuffle the board to keep playing.";moves=12;updateMoves();}
-    gameBusy=false;
-  }
-  function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
-  async function clearMatches(cells){
-    const ordinary=cells.filter(([r,c])=>board[r][c]?.kind==="ordinary");
-    score += ordinary.length * 10;
-updateScore();
-    ordinary.forEach(([r,c])=>{const btn=document.querySelector(`.candy[data-r="${r}"][data-c="${c}"]`);if(btn)btn.classList.add("matched");});
-    sound(720,.13,"triangle");await sleep(230);
-    ordinary.forEach(([r,c])=>board[r][c]=null);
-  }
-  async function resolveBoard(){
-    for(let c=0;c<7;c++){
-      const remaining=[];for(let r=6;r>=0;r--)if(board[r][c])remaining.push(board[r][c]);
-      for(let r=6;r>=0;r--)board[r][c]=remaining[6-r]||makeOrdinary();
-    }
-    renderBoard();await sleep(120);
-    let guard=0,found=allMatches();
-    while(found.length&&guard++<8){await clearMatches(found);for(let c=0;c<7;c++){const remaining=[];for(let r=6;r>=0;r--)if(board[r][c])remaining.push(board[r][c]);for(let r=6;r>=0;r--)board[r][c]=remaining[6-r]||makeOrdinary();}found=allMatches();}
-  }
-  function updateMoves(){$("moves").textContent=moves;}
-  function updateScore(){
-    $("score").textContent=score.toLocaleString();
-}
-  function letterRun(){
-    let best=0;
-    for(let r=0;r<7;r++)for(let c=0;c<=2;c++){
-      let count=0;for(let k=0;k<5;k++)if(board[r][c+k]?.kind==="letter"&&board[r][c+k].type===LETTERS[k])count++;
-      best=Math.max(best,count);
-    }
-    return best;
-  }
-  function exactWin(){for(let r=0;r<7;r++)for(let c=0;c<=2;c++)if(LETTERS.every((l,k)=>board[r][c+k]?.kind==="letter"&&board[r][c+k].type===l))return true;return false;}
-  function updateLetterProgress(){const n=letterRun();$("letter-progress").textContent=`${n} / 5`; $("letter-progress-bar").style.width=(n*20)+"%";}
-  function checkWin(){if(exactWin()){gameWon=true;confetti(150);setTimeout(()=>{showScreen(2);confetti(90);},500);}}
-  $("shuffle-btn").addEventListener("click",()=>{
-    if(gameBusy||gameWon)return;
-    // A gentle reshuffle keeps all letter tokens and creates fresh playable ordinary matches.
-    const letters=board.flat().filter(x=>x.kind==="letter");
-    const slots=[[3,0],[3,2],[3,4],[3,5],[3,6]];
-    board=Array.from({length:7},()=>Array.from({length:7},makeOrdinary));
-    slots.forEach(([r,c],i)=>board[r][c]=letters.find(x=>x.type===LETTERS[i]));
-    board[0][0]=makeOrdinary();board[0][1]={...board[0][0]};board[0][2]={...board[0][0]};
-    moves=Math.max(moves,12);selected=null;renderBoard();updateMoves();$("game-status").textContent="Fresh sweets! Keep matching and guide the letters together.";
   });
 
-  const balloonMessages=[
-    ["M — Mesmerising","Makes ordinary days brighter just by being her cheerful self."],
-    ["A — Adorably Precious","Has a way of turning even the smallest moments into fun."],
-    ["N — Nurturing","Has a caring heart and always remembers the people around her."],
-    ["S — Sweetest Soul","A perfect mix of mischief, laughter and kindness."],
-    ["I — Incredibly Special","Is one of a kind, and I am lucky to have her as my sister. ❤️"],
-    ["♥ — Always in your corner","Your brother-by-bond will always be cheering you on. ❤️"]
-  ];
-  document.querySelectorAll(".balloon").forEach(btn=>btn.addEventListener("click",()=>{
-    const id=Number(btn.dataset.balloon);if(popped.has(id))return;popped.add(id);btn.classList.add("popped");sound(800,.15,"triangle");
-    const [heading,body]=balloonMessages[id];$("balloon-message").innerHTML=`<strong>${heading}</strong><p>${body}</p>`;
-    $("balloon-count").textContent=`${popped.size} of 6 little surprises found`;
-    if(popped.size===6){setTimeout(()=>{showScreen(5);confetti(130);},650);$("to-letter").disabled=false;}
-  }));
 
-  const letterText=`Dear Mansi,
+  document.addEventListener("pointercancel", () => {
+    swipeStart = null;
+  });
+
+
+  // =====================================
+  // TAP-TO-SWAP CONTROLS
+  // =====================================
+
+  async function tapCell(r, c) {
+    if (gameBusy || gameWon) return;
+
+    if (!selected) {
+      selected = [r, c];
+      renderBoard();
+      return;
+    }
+
+    if (
+      selected[0] === r &&
+      selected[1] === c
+    ) {
+      selected = null;
+      renderBoard();
+      return;
+    }
+
+    if (!adjacent(selected, [r, c])) {
+      selected = [r, c];
+      renderBoard();
+      return;
+    }
+
+    const a = selected;
+
+    selected = null;
+
+    await swapCells(a, [r, c], true);
+  }
+
+
+  // =====================================
+  // SWAP TWO CELLS
+  // =====================================
+
+  function swapRaw(a, b) {
+    const t = board[a[0]][a[1]];
+
+    board[a[0]][a[1]] = board[b[0]][b[1]];
+    board[b[0]][b[1]] = t;
+  }
+
+
+  async function swapCells(a, b, consume) {
+    if (gameBusy) return;
+
+    gameBusy = true;
+
+    swapRaw(a, b);
+
+    const matched = allMatches();
+
+    // Ordinary candies must create a match.
+    // Letter tokens can be moved to help form MANSI.
+
+    if (
+      !matched.length &&
+      board[a[0]][a[1]].kind === "ordinary" &&
+      board[b[0]][b[1]].kind === "ordinary"
+    ) {
+      swapRaw(a, b);
+
+      gameBusy = false;
+
+      renderBoard();
+
+      $("game-status").textContent =
+        "That swap didn't make a match — try another neighbour.";
+
+      return;
+    }
+
+    if (consume) {
+      moves--;
+      updateMoves();
+    }
+
+    sound(480, 0.08);
+
+    renderBoard();
+
+    if (matched.length) {
+      await clearMatches(matched);
+    }
+
+    await resolveBoard();
+
+    renderBoard();
+
+    updateLetterProgress();
+
+    checkWin();
+
+    if (!gameWon && moves <= 0) {
+      $("game-status").textContent =
+        "A fresh little try? Shuffle the board to keep playing.";
+
+      moves = 12;
+
+      updateMoves();
+    }
+
+    gameBusy = false;
+  }
+
+
+  // =====================================
+  // MATCH CLEARING AND ANIMATION
+  // =====================================
+
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+
+  async function clearMatches(cells) {
+
+    const ordinary = cells.filter(([r, c]) =>
+      board[r][c]?.kind === "ordinary"
+    );
+
+    score += ordinary.length * 10;
+
+    updateScore();
+
+    ordinary.forEach(([r, c]) => {
+      const btn = document.querySelector(
+        `.candy[data-r="${r}"][data-c="${c}"]`
+      );
+
+      if (btn) {
+        btn.classList.add("matched");
+      }
+    });
+
+    sound(720, 0.13, "triangle");
+
+    await sleep(230);
+
+    ordinary.forEach(([r, c]) => {
+      board[r][c] = null;
+    });
+  }
+
+
+  // =====================================
+  // GRAVITY AND CASCADE MATCHES
+  // =====================================
+
+  async function resolveBoard() {
+
+    // First gravity drop.
+    for (let c = 0; c < 7; c++) {
+
+      const remaining = [];
+
+      for (let r = 6; r >= 0; r--) {
+        if (board[r][c]) {
+          remaining.push(board[r][c]);
+        }
+      }
+
+      for (let r = 6; r >= 0; r--) {
+        board[r][c] =
+          remaining[6 - r] || makeOrdinary();
+      }
+    }
+
+    renderBoard();
+
+    await sleep(120);
+
+    // Resolve further matches caused by falling candies.
+    let guard = 0;
+    let found = allMatches();
+
+    while (found.length && guard++ < 8) {
+
+      await clearMatches(found);
+
+      for (let c = 0; c < 7; c++) {
+
+        const remaining = [];
+
+        for (let r = 6; r >= 0; r--) {
+          if (board[r][c]) {
+            remaining.push(board[r][c]);
+          }
+        }
+
+        for (let r = 6; r >= 0; r--) {
+          board[r][c] =
+            remaining[6 - r] || makeOrdinary();
+        }
+      }
+
+      found = allMatches();
+    }
+  }
+
+
+  // =====================================
+  // SCORE AND MOVES
+  // =====================================
+
+  function updateMoves() {
+    $("moves").textContent = moves;
+  }
+
+  function updateScore() {
+    $("score").textContent = score.toLocaleString();
+  }
+
+
+  // =====================================
+  // MANSI LETTER PROGRESS
+  // =====================================
+
+  function letterRun() {
+
+    let best = 0;
+
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c <= 2; c++) {
+
+        let count = 0;
+
+        for (let k = 0; k < 5; k++) {
+
+          if (
+            board[r][c + k]?.kind === "letter" &&
+            board[r][c + k].type === LETTERS[k]
+          ) {
+            count++;
+          }
+        }
+
+        best = Math.max(best, count);
+      }
+    }
+
+    return best;
+  }
+
+
+  function exactWin() {
+
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c <= 2; c++) {
+
+        if (
+          LETTERS.every((letter, k) =>
+            board[r][c + k]?.kind === "letter" &&
+            board[r][c + k].type === letter
+          )
+        ) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+
+  function updateLetterProgress() {
+
+    const n = letterRun();
+
+    $("letter-progress").textContent = `${n} / 5`;
+
+    $("letter-progress-bar").style.width =
+      (n * 20) + "%";
+  }
+
+
+  // =====================================
+  // GAME WIN
+  // =====================================
+
+  function checkWin() {
+
+    if (exactWin()) {
+
+      gameWon = true;
+
+      confetti(150);
+
+      setTimeout(() => {
+        showScreen(2);
+        confetti(90);
+      }, 500);
+    }
+  }
+
+
+  // =====================================
+  // SHUFFLE BUTTON
+  // =====================================
+
+  $("shuffle-btn").addEventListener("click", () => {
+
+    if (gameBusy || gameWon) return;
+
+    // Preserve all five letters.
+    const letters = board.flat().filter(
+      (x) => x.kind === "letter"
+    );
+
+    const slots = [
+      [3, 0],
+      [3, 2],
+      [3, 4],
+      [3, 5],
+      [3, 6]
+    ];
+
+    board = Array.from(
+      { length: 7 },
+      () => Array.from(
+        { length: 7 },
+        makeOrdinary
+      )
+    );
+
+    slots.forEach(([r, c], i) => {
+      board[r][c] = letters.find(
+        (x) => x.type === LETTERS[i]
+      );
+    });
+
+    // Create fresh matches.
+    board[0][0] = makeOrdinary();
+    board[0][1] = { ...board[0][0] };
+    board[0][2] = { ...board[0][0] };
+
+    moves = Math.max(moves, 12);
+
+    selected = null;
+
+    renderBoard();
+
+    updateMoves();
+
+    $("game-status").textContent =
+      "Fresh sweets! Keep matching and guide the letters together.";
+  });
+
+
+  // =====================================
+  // BALLOON MESSAGES
+  // =====================================
+
+  const balloonMessages = [
+
+    [
+      "M — Mesmerising",
+      "Makes ordinary days brighter just by being her cheerful self."
+    ],
+
+    [
+      "A — Adorably Precious",
+      "Has a way of turning even the smallest moments into fun."
+    ],
+
+    [
+      "N — Nurturing",
+      "Has a caring heart and always remembers the people around her."
+    ],
+
+    [
+      "S — Sweetest Soul",
+      "A perfect mix of mischief, laughter and kindness."
+    ],
+
+    [
+      "I — Incredibly Special",
+      "Is one of a kind, and I am lucky to have her as my sister. ❤️"
+    ],
+
+    [
+      "♥ — Always in your corner",
+      "Your brother-by-bond will always be cheering you on. ❤️"
+    ]
+
+  ];
+
+
+  document.querySelectorAll(".balloon").forEach((btn) => {
+
+    btn.addEventListener("click", () => {
+
+      const id = Number(btn.dataset.balloon);
+
+      if (popped.has(id)) return;
+
+      popped.add(id);
+
+      btn.classList.add("popped");
+
+      sound(800, 0.15, "triangle");
+
+      const [heading, body] = balloonMessages[id];
+
+      $("balloon-message").innerHTML =
+        `<strong>${heading}</strong><p>${body}</p>`;
+
+      $("balloon-count").textContent =
+        `${popped.size} of 6 little surprises found`;
+
+      if (popped.size === 6) {
+
+        setTimeout(() => {
+          showScreen(5);
+          confetti(130);
+        }, 650);
+
+        $("to-letter").disabled = false;
+      }
+    });
+  });
+
+
+  // =====================================
+  // PERSONAL LETTER
+  // =====================================
+
+  const letterText = `Dear Mansi,
 
 I honestly don't think words will ever be enough to explain how precious you are to me and how much I appreciate having a person like you in my life. Some people come into our lives and, without even realising it, become such an important part of our little world. You are one of those people.
 
@@ -335,33 +1011,185 @@ Stay happy, stay healthy, keep smiling and never stop being this beautiful soul.
 With lots of love,
 
 Geetak ❤️`;
-  $("envelope-button").addEventListener("click",()=>{
-    if(letterOpened)return;letterOpened=true;$("envelope-button").classList.add("opened");$("envelope-hint").textContent="A little note, from the heart";
-    setTimeout(()=>{$("letter-paper").classList.remove("hidden");typeLetter();},650);
+
+
+  // =====================================
+  // ENVELOPE OPENING
+  // =====================================
+
+  $("envelope-button").addEventListener("click", () => {
+
+    if (letterOpened) return;
+
+    letterOpened = true;
+
+    $("envelope-button").classList.add("opened");
+
+    $("envelope-hint").textContent =
+      "A little note, from the heart";
+
+    setTimeout(() => {
+
+      $("letter-paper").classList.remove("hidden");
+
+      typeLetter();
+
+    }, 650);
   });
-  function typeLetter(){
-    const el=$("letter-content");el.textContent="";letterIndex=0;
-    const tick=()=>{
-      if(letterIndex>=letterText.length){$("to-invitation").classList.remove("hidden");return;}
-      el.textContent+=letterText[letterIndex++];
-      const ch=letterText[letterIndex-1];letterTimer=setTimeout(tick,ch==="\n"?95:ch==="."||ch==="?"?30:12);
-    };tick();
+
+
+  // =====================================
+  // LETTER TYPING ANIMATION
+  // =====================================
+
+  function typeLetter() {
+
+    const el = $("letter-content");
+
+    el.textContent = "";
+
+    letterIndex = 0;
+
+    const tick = () => {
+
+      if (letterIndex >= letterText.length) {
+
+        $("to-invitation").classList.remove("hidden");
+
+        return;
+      }
+
+      el.textContent += letterText[letterIndex++];
+
+      const ch = letterText[letterIndex - 1];
+
+      letterTimer = setTimeout(
+        tick,
+        ch === "\n"
+          ? 95
+          : ch === "." || ch === "?"
+            ? 30
+            : 12
+      );
+    };
+
+    tick();
   }
-  $("yes-choice").addEventListener("click",()=>showChoice("I was secretly hoping you'd say yes! Because a little trip down memory lane is always better when it's with you. 🥹❤️","YES, LET'S GO! 🌸"));
-  $("umm-choice").addEventListener("click",()=>showChoice("Umm is just yes taking the scenic route! No pressure, Mansi. I'll bring the sibling jokes, the sweetest memories and maybe a tiny bit of nostalgia. 🥹💗","Okayyy, YES! 💗"));
-  function showChoice(message,label){$("choice-row").classList.add("hidden");$("response-text").textContent=message;$("continue-yes").textContent=label;$("choice-response").classList.remove("hidden");confetti(35);}
-  $("continue-yes").addEventListener("click",()=>{showScreen(8);confetti(180);sound(880,.25,"triangle");});
-  $("restart-btn").addEventListener("click",()=>{
-    if(letterTimer)clearTimeout(letterTimer);
-    popped=new Set();letterOpened=false;letterIndex=0;letterTimer=null;
-    document.querySelectorAll(".balloon").forEach(b=>b.classList.remove("popped"));
-    $("balloon-message").innerHTML='<span class="message-sparkle">✧</span><p>Choose a balloon and let a little love float your way.</p>';
-    $("balloon-count").textContent="0 of 6 little surprises found";$("to-letter").disabled=true;
-    $("envelope-button").classList.remove("opened");$("envelope-hint").textContent="Tap to open your little letter";
-    $("letter-paper").classList.add("hidden");$("letter-content").textContent="";$("to-invitation").classList.add("hidden");
-    $("choice-row").classList.remove("hidden");$("choice-response").classList.add("hidden");
-    document.querySelectorAll(".confetti-piece").forEach(p=>p.remove());
-    initGame();showScreen(0);
+
+
+  // =====================================
+  // INVITATION RESPONSE
+  // =====================================
+
+  $("yes-choice").addEventListener("click", () => {
+
+    showChoice(
+      "I was secretly hoping you'd say yes! Because a little trip down memory lane is always better when it's with you. 🥹❤️",
+      "YES, LET'S GO! 🌸"
+    );
   });
+
+
+  $("umm-choice").addEventListener("click", () => {
+
+    showChoice(
+      "Umm is just yes taking the scenic route! No pressure, Mansi. I'll bring the sibling jokes, the sweetest memories and maybe a tiny bit of nostalgia. 🥹💗",
+      "Okayyy, YES! 💗"
+    );
+  });
+
+
+  function showChoice(message, label) {
+
+    $("choice-row").classList.add("hidden");
+
+    $("response-text").textContent = message;
+
+    $("continue-yes").textContent = label;
+
+    $("choice-response").classList.remove("hidden");
+
+    confetti(35);
+  }
+
+
+  // =====================================
+  // FINAL SCREEN
+  // =====================================
+
+  $("continue-yes").addEventListener("click", () => {
+
+    showScreen(8);
+
+    confetti(180);
+
+    sound(880, 0.25, "triangle");
+  });
+
+
+  // =====================================
+  // RESTART ENTIRE EXPERIENCE
+  // =====================================
+
+  $("restart-btn").addEventListener("click", () => {
+
+    if (letterTimer) {
+      clearTimeout(letterTimer);
+    }
+
+    popped = new Set();
+
+    letterOpened = false;
+    letterIndex = 0;
+    letterTimer = null;
+
+    // Reset balloons.
+    document.querySelectorAll(".balloon").forEach((b) => {
+      b.classList.remove("popped");
+    });
+
+    $("balloon-message").innerHTML =
+      '<span class="message-sparkle">✧</span><p>Choose a balloon and let a little love float your way.</p>';
+
+    $("balloon-count").textContent =
+      "0 of 6 little surprises found";
+
+    $("to-letter").disabled = true;
+
+    // Reset envelope.
+    $("envelope-button").classList.remove("opened");
+
+    $("envelope-hint").textContent =
+      "Tap to open your little letter";
+
+    // Reset letter.
+    $("letter-paper").classList.add("hidden");
+
+    $("letter-content").textContent = "";
+
+    $("to-invitation").classList.add("hidden");
+
+    // Reset invitation.
+    $("choice-row").classList.remove("hidden");
+
+    $("choice-response").classList.add("hidden");
+
+    // Reset confetti.
+    document.querySelectorAll(".confetti-piece").forEach((p) => {
+      p.remove();
+    });
+
+    // Reset game and return to welcome screen.
+    initGame();
+
+    showScreen(0);
+  });
+
+
+  // =====================================
+  // START WEBSITE
+  // =====================================
+
   showScreen(0);
+
 })();
