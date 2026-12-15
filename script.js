@@ -8,7 +8,9 @@
   const TYPES = ["flower","star","heart","diamond","bow","sweet"];
   const LETTERS = ["M","A","N","S","I"];
   const LETTER_COLORS = ["#e78db4","#b09be1","#eaa28d","#85c5aa","#8db9dd"];
-  let board = [], selected = null, moves = 45, gameBusy = false, gameWon = false;
+  let board = [], selected = null, moves = 45, score = 0;
+let gameBusy = false, gameWon = false;
+let swipeStart = null, ignoreTapUntil = 0;
   let popped = new Set(), letterTimer = null, letterIndex = 0, letterOpened = false;
 
   function showScreen(index) {
