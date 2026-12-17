@@ -7,152 +7,497 @@
   <meta name="theme-color" content="#f6dce8">
   <meta name="description" content="A little world made with sibling love for Mansi.">
   <title>A Little World Made for Mansi ❤️</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-  <div class="ambient" aria-hidden="true"><span>✦</span><span>♡</span><span>✧</span><span>✿</span><span>♡</span><span>✦</span></div>
+
+  <div class="ambient" aria-hidden="true">
+    <span>✦</span><span>♡</span><span>✧</span><span>✿</span><span>♡</span><span>✦</span>
+  </div>
+
   <header class="topbar">
-    <a class="brand" href="#" aria-label="Mansi's little world"><span class="brand-flower">✿</span> Mansi's little world</a>
-    <div class="journey-wrap"><span id="journey-label">A little beginning</span><div class="journey-track"><div id="journey-progress"></div></div></div>
-    <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" title="Toggle sound">♫ <span>Sound on</span></button>
+    <a class="brand" href="#" aria-label="Mansi's little world">
+      <span class="brand-flower">✿</span> Mansi's little world
+    </a>
+
+    <div class="journey-wrap">
+      <span id="journey-label">A little beginning</span>
+      <div class="journey-track">
+        <div id="journey-progress"></div>
+      </div>
+    </div>
+
+    <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" title="Toggle sound">
+      ♫ <span>Sound on</span>
+    </button>
   </header>
 
   <main>
+
+    <!-- WELCOME SCREEN -->
     <section class="screen active" id="welcome" aria-labelledby="welcome-title">
-      <div class="welcome-art"><div class="moon">♡</div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><span class="art-star star-a">✦</span><span class="art-star star-b">✧</span><span class="art-flower flower-a">✿</span><span class="art-flower flower-b">❀</span><div class="welcome-note">made with<br>lots of love</div></div>
+
+      <div class="welcome-art">
+        <div class="moon">♡</div>
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <span class="art-star star-a">✦</span>
+        <span class="art-star star-b">✧</span>
+        <span class="art-flower flower-a">✿</span>
+        <span class="art-flower flower-b">❀</span>
+        <div class="welcome-note">made with<br>lots of love</div>
+      </div>
+
       <p class="eyebrow">A little something, just for you</p>
-      <h1 id="welcome-title">A Little World<br><em>Made for Mansi</em> <span class="heart">❤️</span></h1>
-      <p class="lead">A tiny universe filled with sisterly love, silly smiles, little surprises and memories to keep.</p>
-      <button class="primary-btn" id="enter-btn">Enter Your Little World <span>✨</span></button>
-      <p class="tiny-note">Take your time. There are lovely little things waiting for you.</p>
+
+      <h1 id="welcome-title">
+        A Little World<br>
+        <em>Made for Mansi</em> <span class="heart">❤️</span>
+      </h1>
+
+      <p class="lead">
+        A tiny universe filled with sisterly love, silly smiles, little surprises and memories to keep.
+      </p>
+
+      <button class="primary-btn" id="enter-btn">
+        Enter Your Little World <span>✨</span>
+      </button>
+
+      <p class="tiny-note">
+        Take your time. There are lovely little things waiting for you.
+      </p>
+
     </section>
 
+
+    <!-- CANDY GAME -->
     <section class="screen" id="game-screen" aria-labelledby="game-title">
-      <div class="section-heading"><p class="eyebrow">Chapter 01 · A little playful magic</p><h2 id="game-title">The MANSI Candy Quest</h2><p>Match three or more of the same sweets, make a little space, and guide the five letter-candies into one happy row: <strong>M · A · N · S · I</strong>.</p></div>
+
+      <div class="section-heading">
+        <p class="eyebrow">Chapter 01 · A little playful magic</p>
+        <h2 id="game-title">The MANSI Candy Quest</h2>
+        <p>
+          Match three or more of the same sweets, make a little space, and guide the five letter-candies into one happy row:
+          <strong>M · A · N · S · I</strong>.
+        </p>
+      </div>
+
       <div class="game-layout">
-        <div class="game-card"><div class="game-topline"><span class="level-pill">♡ Sweet friendship level</span><span class="moves">Score: <b id="score">0</b> &nbsp; | &nbsp; Moves left: <b id="moves">45</b></span></div><div class="board-frame"><div id="game-board" class="game-board" role="grid" aria-label="Seven by seven candy game board"></div></div><div class="game-footer"><span id="game-status" aria-live="polite">Swap neighbouring sweets. Match 3 to clear them!</span><button class="text-btn" id="shuffle-btn">Shuffle board ↻</button></div></div>
-        <aside class="goal-card"><div class="goal-icon">💌</div><h3>Your little mission</h3><p>Line up the letter candies in this exact order, side by side, anywhere on the board.</p><div class="letter-goal"><span>M</span><i>→</i><span>A</span><i>→</i><span>N</span><i>→</i><span>S</span><i>→</i><span>I</span></div><div class="progress-caption"><span>Sibling magic</span><b id="letter-progress">0 / 5</b></div><div class="mini-track"><div id="letter-progress-bar"></div></div><p class="hint">Tip: Select a candy, then a neighbour to swap. Letter candies stay on the board while ordinary sweets make room.</p></aside>
+
+        <div class="game-card">
+
+          <div class="game-topline">
+            <span class="level-pill">♡ Sweet friendship level</span>
+            <span class="moves">
+              Score: <b id="score">0</b>
+              &nbsp; | &nbsp;
+              Moves left: <b id="moves">45</b>
+            </span>
+          </div>
+
+          <div class="board-frame">
+            <div id="game-board" class="game-board" role="grid" aria-label="Seven by seven candy game board"></div>
+          </div>
+
+          <div class="game-footer">
+            <span id="game-status" aria-live="polite">
+              Swap neighbouring sweets. Match 3 to clear them!
+            </span>
+            <button class="text-btn" id="shuffle-btn">Shuffle board ↻</button>
+          </div>
+
+        </div>
+
+        <aside class="goal-card">
+          <div class="goal-icon">💌</div>
+          <h3>Your little mission</h3>
+
+          <p>
+            Line up the letter candies in this exact order, side by side, anywhere on the board.
+          </p>
+
+          <div class="letter-goal">
+            <span>M</span><i>→</i><span>A</span><i>→</i><span>N</span><i>→</i><span>S</span><i>→</i><span>I</span>
+          </div>
+
+          <div class="progress-caption">
+            <span>Sibling magic</span>
+            <b id="letter-progress">0 / 5</b>
+          </div>
+
+          <div class="mini-track">
+            <div id="letter-progress-bar"></div>
+          </div>
+
+          <p class="hint">
+            Tip: Select a candy, then a neighbour to swap. Letter candies stay on the board while ordinary sweets make room.
+          </p>
+        </aside>
+
       </div>
     </section>
 
+
+    <!-- CANDY GAME COMPLETED -->
     <section class="screen" id="game-win" aria-labelledby="game-win-title">
+
       <div class="celebration-card">
+
         <div class="big-emoji">🎉</div>
         <p class="eyebrow">A perfect little arrangement</p>
-        <h2 id="game-win-title">YAY! You arranged<br><em>MANSI perfectly!</em> ❤️</h2>
+
+        <h2 id="game-win-title">
+          YAY! You arranged<br>
+          <em>MANSI perfectly!</em> ❤️
+        </h2>
+
         <p>Five little letters, all in the right place — just like they belong.</p>
-        <button class="primary-btn" id="to-photo-puzzle">One More Little Challenge <span>🧩</span></button>
+
+        <button class="primary-btn" id="to-photo-puzzle">
+          One More Little Challenge <span>🧩</span>
+        </button>
+
       </div>
     </section>
 
+
+    <!-- PHOTO PUZZLE -->
     <section class="screen" id="photo-puzzle-screen" aria-labelledby="photo-puzzle-title">
+
       <div class="section-heading">
         <p class="eyebrow">A little picture-perfect challenge</p>
+
         <h2 id="photo-puzzle-title">A Princess in Pieces 👑</h2>
-        <p>One special picture, nine little pieces. Put them all back in the right places to reveal the princess herself.</p>
+
+        <p>
+          One special picture, nine little pieces. Put them all back in the right places to reveal the princess herself.
+        </p>
       </div>
+
       <div class="photo-puzzle-card">
-        <p class="puzzle-instructions">Tap two pieces to swap them, or drag one piece onto another. Complete the 3 × 3 picture to unlock your surprise.</p>
-        <div id="photo-puzzle-board" class="photo-puzzle-board" aria-label="Nine-piece photo puzzle"></div>
-        <p id="puzzle-status" class="puzzle-status" aria-live="polite">Put the nine little pieces back together to reveal your picture!</p>
+
+        <p class="puzzle-instructions">
+          Tap two pieces to swap them, or drag one piece onto another. Complete the 3 × 3 picture to unlock your surprise.
+        </p>
+
+        <div
+          id="photo-puzzle-board"
+          class="photo-puzzle-board"
+          aria-label="Nine-piece photo puzzle">
+        </div>
+
+        <p id="puzzle-status" class="puzzle-status" aria-live="polite">
+          Put the nine little pieces back together to reveal your picture!
+        </p>
+
         <div id="puzzle-complete" class="puzzle-complete hidden" aria-live="polite">
-          <img src="Screenshot_20261217_193136_Instagram.jpg" alt="Mansi, whose picture has been completed in the puzzle">
-          <p class="puzzle-quote">“A princess by no title, but by every little sparkle of her soul.”</p>
-          <p class="puzzle-quote-note">Keep shining, Mansi. 👑✨</p>
+
+          <img
+            src="Screenshot_20261217_193136_Instagram.jpg"
+            alt="Mansi, whose picture has been completed in the puzzle">
+
+          <p class="puzzle-quote">
+            “A princess by no title, but by every little sparkle of her soul.”
+          </p>
+
+          <p class="puzzle-quote-note">
+            Keep shining, Mansi. 👑✨
+          </p>
+
         </div>
-        <button class="primary-btn hidden" id="puzzle-continue">A Little Rakhi Surprise <span>🧵</span></button>
+
+        <button class="primary-btn hidden" id="puzzle-continue">
+          A Little Rakhi Surprise <span>🧵</span>
+        </button>
+
       </div>
     </section>
 
+
+    <!-- RAKHI SCREEN -->
     <section class="screen" id="rakhi-screen" aria-labelledby="rakhi-title">
-      <div class="section-heading"><p class="eyebrow">A special sibling moment · A bond beyond words</p><h2 id="rakhi-title">A little thread,<br><em>a forever kind of bond</em> 🧵</h2><p>Some bonds are chosen by the heart. Here's a little Rakhi moment, just for us.</p></div>
-      <figure class="rakhi-scene"><img src="rakhi-ceremony.gif" alt="An illustrated Raksha Bandhan ceremony: a sister ties a red and gold rakhi around her brother's wrist."><figcaption>A sister's love, a brother's promise — tied together with one little thread. ❤️</figcaption></figure>
-      <div class="rakhi-blessing">No matter where life takes us, may this bond always bring us laughter, courage and someone to count on.</div>
-      <button class="primary-btn" id="to-balloons">Continue to Your Little Surprises <span>🎈</span></button>
-    </section>
 
-    <section class="screen" id="balloons-screen">
-      <div class="section-heading"><p class="eyebrow">Chapter 02 · A sky full of sweet words</p><h2 id="balloons-title">Six Little Surprises,<br><em>For One Very Special Sister</em> 💗</h2><p>Pop each little balloon to uncover a thought that belongs to you.</p></div>
-      <div class="balloon-field" id="balloon-field">
-        <button class="balloon balloon-pink" data-balloon="0" aria-label="Pop M balloon"><span>M</span><i></i></button>
-        <button class="balloon balloon-lilac" data-balloon="1" aria-label="Pop A balloon"><span>A</span><i></i></button>
-        <button class="balloon balloon-peach" data-balloon="2" aria-label="Pop N balloon"><span>N</span><i></i></button>
-        <button class="balloon balloon-mint" data-balloon="3" aria-label="Pop S balloon"><span>S</span><i></i></button>
-        <button class="balloon balloon-blue" data-balloon="4" aria-label="Pop I balloon"><span>I</span><i></i></button>
-        <button class="balloon balloon-rose" data-balloon="5" aria-label="Pop heart balloon"><span>♥</span><i></i></button>
+      <div class="section-heading">
+        <p class="eyebrow">A special sibling moment · A bond beyond words</p>
+
+        <h2 id="rakhi-title">
+          A little thread,<br>
+          <em>a forever kind of bond</em> 🧵
+        </h2>
+
+        <p>
+          Some bonds are chosen by the heart. Here's a little Rakhi moment, just for us.
+        </p>
       </div>
-      <div class="message-reveal" id="balloon-message" aria-live="polite"><span class="message-sparkle">✧</span><p>Choose a balloon and let a little sister-love float your way.</p></div>
-      <div class="balloon-bottom"><span id="balloon-count">0 of 6 little surprises found</span><button class="primary-btn" id="to-letter" disabled>Open a Little Letter <span>💌</span></button></div>
-    </section>
 
-    <section class="screen" id="balloons-win" aria-labelledby="balloons-win-title">
-      <div class="celebration-card">
-        <div class="big-emoji">🌷💗✨</div>
-        <p class="eyebrow">Every little balloon, a little sister-love</p>
-        <h2 id="balloons-win-title">A sky full of reasons<br><em>to celebrate you!</em></h2>
-        <p>May you always be surrounded by kindness, laughter and people who cheer for you.</p>
-        <button class="primary-btn" id="open-letter">There's a Letter for You <span>💌</span></button>
+      <figure class="rakhi-scene">
+
+        <img
+          src="rakhi-ceremony.gif"
+          alt="An illustrated Raksha Bandhan ceremony: a sister ties a red and gold rakhi around her brother's wrist.">
+
+        <figcaption>
+          A sister's love, a brother's promise — tied together with one little thread. ❤️
+        </figcaption>
+
+      </figure>
+
+      <div class="rakhi-blessing">
+        No matter where life takes us, may this bond always bring us laughter, courage and someone to count on.
       </div>
-    </section>
 
-    <section class="screen" id="letter-screen" aria-labelledby="letter-title">
-      <div class="section-heading"><p class="eyebrow">Chapter 03 · A few words from the heart</p><h2 id="letter-title">A letter for my sister</h2><p>Whenever you're ready, tap the envelope. ❤️</p></div>
-      <button class="envelope-button" id="envelope-button" aria-label="Open your letter">
-        <div class="envelope">
-          <div class="letter-peek"><span>Dear Mansi,</span><small>with love, always</small></div>
-          <div class="envelope-back"></div><div class="envelope-flap"></div><div class="envelope-front"></div><div class="seal">♥</div>
-        </div>
-        <span class="envelope-hint" id="envelope-hint">Tap to open your little letter</span>
+      <button class="primary-btn" id="to-balloons">
+        Continue to Your Little Surprises <span>🎈</span>
       </button>
+
+    </section>
+
+
+    <!-- BALLOONS SCREEN -->
+    <section class="screen" id="balloons-screen">
+
+      <div class="section-heading">
+        <p class="eyebrow">Chapter 02 · A sky full of sweet words</p>
+
+        <h2 id="balloons-title">
+          Six Little Surprises,<br>
+          <em>For One Very Special Sister</em> 💗
+        </h2>
+
+        <p>Pop each little balloon to uncover a thought that belongs to you.</p>
+      </div>
+
+      <div class="balloon-field" id="balloon-field">
+
+        <button class="balloon balloon-pink" data-balloon="0" aria-label="Pop M balloon">
+          <span>M</span><i></i>
+        </button>
+
+        <button class="balloon balloon-lilac" data-balloon="1" aria-label="Pop A balloon">
+          <span>A</span><i></i>
+        </button>
+
+        <button class="balloon balloon-peach" data-balloon="2" aria-label="Pop N balloon">
+          <span>N</span><i></i>
+        </button>
+
+        <button class="balloon balloon-mint" data-balloon="3" aria-label="Pop S balloon">
+          <span>S</span><i></i>
+        </button>
+
+        <button class="balloon balloon-blue" data-balloon="4" aria-label="Pop I balloon">
+          <span>I</span><i></i>
+        </button>
+
+        <button class="balloon balloon-rose" data-balloon="5" aria-label="Pop heart balloon">
+          <span>♥</span><i></i>
+        </button>
+
+      </div>
+
+      <div class="message-reveal" id="balloon-message" aria-live="polite">
+        <span class="message-sparkle">✧</span>
+        <p>Choose a balloon and let a little sister-love float your way.</p>
+      </div>
+
+      <div class="balloon-bottom">
+
+        <span id="balloon-count">0 of 6 little surprises found</span>
+
+        <button class="primary-btn" id="to-letter" disabled>
+          Open a Little Letter <span>💌</span>
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- BALLOONS COMPLETED -->
+    <section class="screen" id="balloons-win" aria-labelledby="balloons-win-title">
+
+      <div class="celebration-card">
+
+        <div class="big-emoji">🌷💗✨</div>
+
+        <p class="eyebrow">Every little balloon, a little sister-love</p>
+
+        <h2 id="balloons-win-title">
+          A sky full of reasons<br>
+          <em>to celebrate you!</em>
+        </h2>
+
+        <p>
+          May you always be surrounded by kindness, laughter and people who cheer for you.
+        </p>
+
+        <button class="primary-btn" id="open-letter">
+          There's a Letter for You <span>💌</span>
+        </button>
+
+      </div>
+    </section>
+
+
+    <!-- LETTER SCREEN -->
+    <section class="screen" id="letter-screen" aria-labelledby="letter-title">
+
+      <div class="section-heading">
+        <p class="eyebrow">Chapter 03 · A few words from the heart</p>
+        <h2 id="letter-title">A letter for my sister</h2>
+        <p>Whenever you're ready, tap the envelope. ❤️</p>
+      </div>
+
+      <button class="envelope-button" id="envelope-button" aria-label="Open your letter">
+
+        <div class="envelope">
+
+          <div class="letter-peek">
+            <span>Dear Mansi,</span>
+            <small>with love, always</small>
+          </div>
+
+          <div class="envelope-back"></div>
+          <div class="envelope-flap"></div>
+          <div class="envelope-front"></div>
+          <div class="seal">♥</div>
+
+        </div>
+
+        <span class="envelope-hint" id="envelope-hint">
+          Tap to open your little letter
+        </span>
+
+      </button>
+
       <article class="letter-paper hidden" id="letter-paper">
+
         <div class="paper-decoration">✿　♡　✧</div>
+
         <div id="letter-content" class="letter-content" aria-live="polite"></div>
-        <div class="paper-decoration bottom-decoration">With love, always ✧</div>
-        <button class="primary-btn hidden" id="to-invitation">One Last Little Surprise <span>🌷</span></button>
+
+        <div class="paper-decoration bottom-decoration">
+          With love, always ✧
+        </div>
+
+        <button class="primary-btn hidden" id="to-invitation">
+          One Last Little Surprise <span>🌷</span>
+        </button>
+
       </article>
+
     </section>
 
+
+    <!-- INVITATION SCREEN -->
     <section class="screen" id="invitation-screen">
-      <div class="invitation-art" aria-hidden="true"><span>🌷</span><span>🦋</span><span>🌼</span></div>
-      <p class="eyebrow">Chapter 04 · The sweetest little invitation</p>
-      <h2 id="invitation-title">A Little Sibling Memory Trip? 🌷</h2>
-      <p class="invitation-question">Shall we take a tiny memory trip together, Mansi?</p>
-      <p class="lead">A little journey through the laughs, silly moments, endless conversations and lovely memories that make our bond ours.</p>
-      <div class="choice-row" id="choice-row">
-        <button class="choice-card yes-choice" id="yes-choice"><span class="choice-emoji">💗</span><b>Yes, of course! 💗</b><small>Let's make a little memory magic</small></button>
-        <button class="choice-card umm-choice" id="umm-choice"><span class="choice-emoji">🥺</span><b>Umm… 🥺</b><small>Taking the scenic route?</small></button>
+
+      <div class="invitation-art" aria-hidden="true">
+        <span>🌷</span><span>🦋</span><span>🌼</span>
       </div>
+
+      <p class="eyebrow">Chapter 04 · The sweetest little invitation</p>
+
+      <h2 id="invitation-title">A Little Sibling Memory Trip? 🌷</h2>
+
+      <p class="invitation-question">
+        Shall we take a tiny memory trip together, Mansi?
+      </p>
+
+      <p class="lead">
+        A little journey through the laughs, silly moments, endless conversations and lovely memories that make our bond ours.
+      </p>
+
+      <div class="choice-row" id="choice-row">
+
+        <button class="choice-card yes-choice" id="yes-choice">
+          <span class="choice-emoji">💗</span>
+          <b>Yes, of course! 💗</b>
+          <small>Let's make a little memory magic</small>
+        </button>
+
+        <button class="choice-card umm-choice" id="umm-choice">
+          <span class="choice-emoji">🥺</span>
+          <b>Umm… 🥺</b>
+          <small>Taking the scenic route?</small>
+        </button>
+
+      </div>
+
       <div class="choice-response hidden" id="choice-response" aria-live="polite">
+
         <div class="response-flower">✿</div>
+
         <p id="response-text"></p>
-        <button class="primary-btn" id="continue-yes">Okay, one last thing… 💗</button>
+
+        <button class="primary-btn" id="continue-yes">
+          Okay, one last thing… 💗
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- FINAL SCREEN -->
+    <section class="screen" id="final-screen" aria-labelledby="final-title">
+
+      <div class="final-garden" aria-hidden="true">
+        <span>🌸</span>
+        <span>💗</span>
+        <span>🌷</span>
+        <span>🦋</span>
+        <span>✨</span>
+        <span>🌼</span>
+      </div>
+
+      <div class="celebration-card final-card">
+
+        <div class="big-emoji">🥹❤️</div>
+
+        <p class="eyebrow">A tiny little plot twist!</p>
+
+        <h2 id="final-title">JUST KIDDING! 😄</h2>
+
+        <p>
+          There was no test, no pressure and no right answer. I just wanted to make you smile.
+        </p>
+
+        <div class="final-signoff">
+
+          Just kidding, always be happy &amp; smiling. ❤️
+
+          <br><br>
+
+          Enjoy your time with your friends and family,
+          make beautiful memories, and keep spreading your lovely smile wherever you go. 🌷
+
+          <br><br>
+
+          Wishing you endless happiness, today and always.
+
+        </div>
+
       </div>
     </section>
 
-    <section class="screen" id="final-screen" aria-labelledby="final-title">
-      <div class="final-garden" aria-hidden="true"><span>🌸</span><span>💗</span><span>🌷</span><span>🦋</span><span>✨</span><span>🌼</span></div>
-      <div class="celebration-card final-card">
-        <div class="big-emoji">🥹❤️</div>
-        <p class="eyebrow">A tiny little plot twist!</p>
-        <h2 id="final-title">JUST KIDDING! 😄</h2>
-        <p>There was no test, no pressure and no right answer. I just wanted to make you smile.</p>
-        <div class="final-signoff">
-    Just kidding, always be happy &amp; smiling. ❤️
-    <br><br>
-   Enjoy every moment with your friends and family,
-    cherish the little things, make wonderful memories,
-    and never stop smiling.
-    <br><br>
-    Wishing you endless happiness, today and always.
-</div>
-    </section>
   </main>
 
-  <footer>made with sibling love <span>♡</span> for Mansi</footer>
+
+  <!-- FOOTER -->
+  <footer>
+    made with sibling love <span>♡</span> for Mansi
+  </footer>
+
   <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+
   <script src="script.js"></script>
+
 </body>
 </html>
