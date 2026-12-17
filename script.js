@@ -12,6 +12,7 @@
     "welcome",
     "game-screen",
     "game-win",
+    "photo-puzzle-screen",
     "rakhi-screen",
     "balloons-screen",
     "balloons-win",
@@ -24,12 +25,13 @@
     "A little beginning",
     "A playful little quest",
     "A perfect little moment",
+    "A picture-perfect princess puzzle",
     "A Rakhi moment",
     "A sky full of sister-love",
     "A little celebration",
     "Words from the heart",
     "One sweet invitation",
-    "A memory to keep"
+    "A happy little ending"
   ];
 
   let currentScreen = 0;
@@ -87,7 +89,10 @@
   let letterTimer = null;
   let letterIndex = 0;
   let letterOpened = false;
-
+  let puzzlePieces = [];
+  let puzzleSelected = null;
+  let draggedPiece = null;
+  let puzzleComplete = false;
 
   // =====================================
   // SCREEN NAVIGATION
@@ -110,7 +115,6 @@
       behavior: "smooth"
     });
   }
-
 
   // =====================================
   // SOUND SYSTEM
@@ -164,7 +168,6 @@
     }
   });
 
-
   // =====================================
   // CONFETTI ANIMATION
   // =====================================
@@ -198,7 +201,6 @@
     }
   }
 
-
   // =====================================
   // MAIN NAVIGATION BUTTONS
   // =====================================
@@ -210,16 +212,17 @@
 
   $("enter-btn").addEventListener("click", enter);
 
-  $("to-rakhi").addEventListener("click", () => showScreen(3));
+  $("to-photo-puzzle").addEventListener("click", () => startPhotoPuzzle());
 
-  $("to-balloons").addEventListener("click", () => showScreen(4));
+  $("puzzle-continue").addEventListener("click", () => showScreen(4));
 
-  $("to-letter").addEventListener("click", () => showScreen(6));
+  $("to-balloons").addEventListener("click", () => showScreen(5));
 
-  $("open-letter").addEventListener("click", () => showScreen(6));
+  $("to-letter").addEventListener("click", () => showScreen(7));
 
-  $("to-invitation").addEventListener("click", () => showScreen(7));
+  $("open-letter").addEventListener("click", () => showScreen(7));
 
+  $("to-invitation").addEventListener("click", () => showScreen(8));
 
   // =====================================
   // CANDY GAME: BASIC FUNCTIONS
@@ -241,7 +244,6 @@
       type: letter
     };
   }
-
 
   // =====================================
   // MATCH DETECTION
@@ -301,7 +303,6 @@
     ];
   }
 
-
   function allMatches(b = board) {
     const set = new Set();
 
@@ -317,7 +318,6 @@
       s.split(",").map(Number)
     );
   }
-
 
   // =====================================
   // INITIALISE GAME
@@ -383,7 +383,6 @@
     $("game-status").textContent =
       "Swap neighbouring sweets. Match 3 to clear them!";
   }
-
 
   // =====================================
   // RENDER GAME BOARD
@@ -461,7 +460,6 @@
     }
   }
 
-
   // =====================================
   // ADJACENT CELL CHECK
   // =====================================
@@ -472,7 +470,6 @@
       Math.abs(a[1] - b[1]) === 1
     );
   }
-
 
   // =====================================
   // MOBILE AND DESKTOP SWIPE CONTROLS
@@ -495,7 +492,6 @@
       pointerId: event.pointerId
     };
   });
-
 
   document.addEventListener("pointerup", async (event) => {
 
@@ -551,11 +547,9 @@
     );
   });
 
-
   document.addEventListener("pointercancel", () => {
     swipeStart = null;
   });
-
 
   // =====================================
   // TAP-TO-SWAP CONTROLS
@@ -592,7 +586,6 @@
     await swapCells(a, [r, c], true);
   }
 
-
   // =====================================
   // SWAP TWO CELLS
   // =====================================
@@ -603,7 +596,6 @@
     board[a[0]][a[1]] = board[b[0]][b[1]];
     board[b[0]][b[1]] = t;
   }
-
 
   async function swapCells(a, b, consume) {
     if (gameBusy) return;
@@ -667,7 +659,6 @@
     gameBusy = false;
   }
 
-
   // =====================================
   // MATCH CLEARING AND ANIMATION
   // =====================================
@@ -675,7 +666,6 @@
   function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
-
 
   async function clearMatches(cells) {
 
@@ -705,7 +695,6 @@
       board[r][c] = null;
     });
   }
-
 
   // =====================================
   // GRAVITY AND CASCADE MATCHES
@@ -762,7 +751,6 @@
     }
   }
 
-
   // =====================================
   // SCORE AND MOVES
   // =====================================
@@ -774,7 +762,6 @@
   function updateScore() {
     $("score").textContent = score.toLocaleString();
   }
-
 
   // =====================================
   // MANSI LETTER PROGRESS
@@ -806,7 +793,6 @@
     return best;
   }
 
-
   function exactWin() {
 
     for (let r = 0; r < 7; r++) {
@@ -826,7 +812,6 @@
     return false;
   }
 
-
   function updateLetterProgress() {
 
     const n = letterRun();
@@ -836,7 +821,6 @@
     $("letter-progress-bar").style.width =
       (n * 20) + "%";
   }
-
 
   // =====================================
   // GAME WIN
@@ -856,7 +840,6 @@
       }, 500);
     }
   }
-
 
   // =====================================
   // SHUFFLE BUTTON
@@ -910,6 +893,165 @@
       "Fresh sweets! Keep matching and guide the letters together.";
   });
 
+  // =====================================
+  // MANSI'S 3 x 3 PHOTO PUZZLE
+  // =====================================
+
+  const puzzleImage = "images/Screenshot_20261217_193136_Instagram.jpg";
+  const puzzleQuote = "A princess by no title, but by every little sparkle of her soul.";
+
+  function startPhotoPuzzle() {
+    puzzlePieces = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    puzzleSelected = null;
+    draggedPiece = null;
+    puzzleComplete = false;
+
+    $("puzzle-complete").classList.add("hidden");
+    $("puzzle-continue").classList.add("hidden");
+
+    $("puzzle-status").textContent =
+      "Put the nine little pieces back together to reveal your picture!";
+
+    // Shuffle while guaranteeing the puzzle is not already solved.
+    do {
+      for (let i = puzzlePieces.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [puzzlePieces[i], puzzlePieces[j]] =
+          [puzzlePieces[j], puzzlePieces[i]];
+      }
+    } while (
+      puzzlePieces.every((piece, index) => piece === index)
+    );
+
+    renderPhotoPuzzle();
+    showScreen(3);
+  }
+
+  function renderPhotoPuzzle() {
+    const boardEl = $("photo-puzzle-board");
+    boardEl.innerHTML = "";
+
+    puzzlePieces.forEach((piece, slot) => {
+      const tile = document.createElement("button");
+
+      tile.type = "button";
+
+      tile.className =
+        "puzzle-piece" +
+        (puzzleSelected === slot ? " puzzle-selected" : "");
+
+      tile.dataset.slot = String(slot);
+
+      tile.setAttribute(
+        "aria-label",
+        `Photo puzzle piece ${piece + 1}`
+      );
+
+      tile.style.backgroundImage = `url("${puzzleImage}")`;
+
+      const x = (piece % 3) * 50;
+      const y = Math.floor(piece / 3) * 50;
+
+      tile.style.backgroundPosition = `${x}% ${y}%`;
+      tile.draggable = true;
+
+      tile.addEventListener("click", () => {
+        selectPuzzlePiece(slot);
+      });
+
+      tile.addEventListener("dragstart", (event) => {
+        draggedPiece = slot;
+
+        event.dataTransfer.setData(
+          "text/plain",
+          String(slot)
+        );
+
+        event.dataTransfer.effectAllowed = "move";
+      });
+
+      tile.addEventListener("dragover", (event) => {
+        event.preventDefault();
+      });
+
+      tile.addEventListener("drop", (event) => {
+        event.preventDefault();
+
+        const from =
+          draggedPiece ??
+          Number(event.dataTransfer.getData("text/plain"));
+
+        swapPuzzlePieces(from, slot);
+        draggedPiece = null;
+      });
+
+      boardEl.appendChild(tile);
+    });
+  }
+
+  function selectPuzzlePiece(slot) {
+    if (puzzleComplete) return;
+
+    if (puzzleSelected === null) {
+      puzzleSelected = slot;
+      renderPhotoPuzzle();
+      return;
+    }
+
+    if (puzzleSelected === slot) {
+      puzzleSelected = null;
+      renderPhotoPuzzle();
+      return;
+    }
+
+    swapPuzzlePieces(puzzleSelected, slot);
+    puzzleSelected = null;
+  }
+
+  function swapPuzzlePieces(first, second) {
+    if (
+      first === null ||
+      first === undefined ||
+      first === second ||
+      puzzleComplete
+    ) {
+      return;
+    }
+
+    [puzzlePieces[first], puzzlePieces[second]] =
+      [puzzlePieces[second], puzzlePieces[first]];
+
+    puzzleSelected = null;
+
+    sound(620, 0.07, "triangle");
+
+    renderPhotoPuzzle();
+    checkPhotoPuzzle();
+  }
+
+  function checkPhotoPuzzle() {
+    const solved = puzzlePieces.every(
+      (piece, index) => piece === index
+    );
+
+    const correct = puzzlePieces.filter(
+      (piece, index) => piece === index
+    ).length;
+
+    $("puzzle-status").textContent = solved
+      ? "You did it! Every little piece found its place. 💗"
+      : `${correct} of 9 pieces are in the right place. Keep going!`;
+
+    if (solved && !puzzleComplete) {
+      puzzleComplete = true;
+
+      $("puzzle-complete").classList.remove("hidden");
+      $("puzzle-continue").classList.remove("hidden");
+
+      confetti(130);
+      sound(880, 0.22, "triangle");
+    }
+  }
 
   // =====================================
   // BALLOON MESSAGES
@@ -949,7 +1091,6 @@
 
   ];
 
-
   document.querySelectorAll(".balloon").forEach((btn) => {
 
     btn.addEventListener("click", () => {
@@ -984,7 +1125,6 @@
     });
   });
 
-
   // =====================================
   // PERSONAL LETTER
   // =====================================
@@ -1011,7 +1151,6 @@ With lots of love,
 
 Geetak ❤️`;
 
-
   // =====================================
   // ENVELOPE OPENING
   // =====================================
@@ -1035,7 +1174,6 @@ Geetak ❤️`;
 
     }, 650);
   });
-
 
   // =====================================
   // LETTER TYPING ANIMATION
@@ -1075,7 +1213,6 @@ Geetak ❤️`;
     tick();
   }
 
-
   // =====================================
   // INVITATION RESPONSE
   // =====================================
@@ -1083,34 +1220,30 @@ Geetak ❤️`;
   $("yes-choice").addEventListener("click", () => {
 
     showChoice(
-      "I was secretly hoping you'd say yes! Because a little trip down memory lane is always better when it's with you. 🥹❤️",
-      "YES, LET'S GO! 🌸"
+      "I was secretly hoping you'd say yes! Because a little trip down memory lane is always better when it's with you. 🥹❤️"
     );
   });
-
 
   $("umm-choice").addEventListener("click", () => {
 
     showChoice(
-      "Umm is just yes taking the scenic route! No pressure, Mansi. I'll bring the sibling jokes, the sweetest memories and maybe a tiny bit of nostalgia. 🥹💗",
-      "Okayyy, YES! 💗"
+      "Umm is just yes taking the scenic route! No pressure, Mansi. I'll bring the sibling jokes, the sweetest memories and maybe a tiny bit of nostalgia. 🥹💗"
     );
   });
 
-
-  function showChoice(message, label) {
+  function showChoice(message) {
 
     $("choice-row").classList.add("hidden");
 
     $("response-text").textContent = message;
 
-    $("continue-yes").textContent = label;
+    // Both answers use the same button and lead to the same final screen.
+    $("continue-yes").textContent = "One last little thing… 💗";
 
     $("choice-response").classList.remove("hidden");
 
     confetti(35);
   }
-
 
   // =====================================
   // FINAL SCREEN
@@ -1118,13 +1251,12 @@ Geetak ❤️`;
 
   $("continue-yes").addEventListener("click", () => {
 
-    showScreen(8);
+    showScreen(9);
 
     confetti(180);
 
     sound(880, 0.25, "triangle");
   });
-
 
   // =====================================
   // RESTART ENTIRE EXPERIENCE
@@ -1178,12 +1310,23 @@ Geetak ❤️`;
       p.remove();
     });
 
+    // Reset photo puzzle.
+    puzzlePieces = [];
+    puzzleSelected = null;
+    draggedPiece = null;
+    puzzleComplete = false;
+
+    $("puzzle-complete").classList.add("hidden");
+    $("puzzle-continue").classList.add("hidden");
+
+    $("puzzle-status").textContent =
+      "Put the nine little pieces back together to reveal your picture!";
+
     // Reset game and return to welcome screen.
     initGame();
 
     showScreen(0);
   });
-
 
   // =====================================
   // START WEBSITE
