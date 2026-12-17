@@ -897,7 +897,7 @@
   // MANSI'S 3 x 3 PHOTO PUZZLE
   // =====================================
 
-  const puzzleImage = "images/Screenshot_20261217_193136_Instagram.jpg";
+  const puzzleImage = "Screenshot_20261217_193136_Instagram.jpg";
   const puzzleQuote = "A princess by no title, but by every little sparkle of her soul.";
 
   function startPhotoPuzzle() {
